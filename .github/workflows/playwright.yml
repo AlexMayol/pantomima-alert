@@ -1,28 +1,34 @@
 name: Check for ticket availability
 on:
   schedule:
-    - cron: '0 */8 * * *'
-  workflow_dispatch: # Allows manual trigger
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = real run, dry-run = never email, test-email = send a test email'
+        type: choice
+        options: [check, dry-run, test-email]
+        default: check
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    timeout-minutes: 60
+  check:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: create .env file
-      run:  |
-        touch .env
-        echo "SENDGRID_API_KEY=${{ secrets.SENDGRID_API_KEY }}" >> .env
-    - name: Run Playwright tests
-      run: npx playwright test
-    - name: Send email on failure
-      if: failure()
-      run: npm run send_mail
+    - name: Check Alicante tickets
+      env:
+        SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+        MODE: ${{ inputs.mode || 'check' }}
+      run: |
+        case "$MODE" in
+          dry-run) node index.js --dry-run ;;
+          test-email) node index.js --test-email ;;
+          *) node index.js ;;
+        esac
