@@ -1,17 +1,14 @@
 {
   "name": "pantomima-alert",
   "version": "1.0.0",
-  "description": "",
+  "description": "Avisa por email cuando salen a la venta las entradas de Pantomima Full en Alicante",
+  "type": "module",
   "main": "index.js",
   "scripts": {
-    "send_mail": "node --env-file=.env index.js",
-    "test": "npx playwright test",
-    "test:ui": "npx playwright test --ui"
+    "check": "node --env-file=.env index.js",
+    "check:dry": "node index.js --dry-run",
+    "test_email": "node --env-file=.env index.js --test-email"
   },
   "author": "",
-  "license": "ISC",
-  "devDependencies": {
-    "@playwright/test": "^1.45.0",
-    "@types/node": "^20.14.9"
-  }
+  "license": "ISC"
 }
