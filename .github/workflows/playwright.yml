@@ -24,7 +24,7 @@ jobs:
         node-version: lts/*
     - name: Check Alicante tickets
       env:
-        SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+        RESEND_API_KEY: ${{ secrets.SENDGRID_KEY }}
         MODE: ${{ inputs.mode || 'check' }}
       run: |
         case "$MODE" in

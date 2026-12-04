@@ -8,20 +8,21 @@ const DRY_RUN = process.argv.includes('--dry-run')
 const TEST_EMAIL = process.argv.includes('--test-email')
 
 const sendEmail = async (subject, text) => {
-    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+    // ponytail: Resend REST API via fetch, no SDK. onboarding@resend.dev only delivers to the account owner's email.
+    const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-            'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
+            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            personalizations: [{ to: [{ email: 'alexmayolc@gmail.com' }] }],
-            from: { email: 'alexmayol@hotmail.com' },
+            from: 'onboarding@resend.dev',
+            to: 'alexmayolc@gmail.com',
             subject,
-            content: [{ type: 'text/plain', value: text }]
+            text
         })
     })
-    if (!res.ok) throw new Error(`SendGrid ${res.status}: ${await res.text()}`)
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`)
     console.log(`Email sent: ${subject}`)
 }
 
